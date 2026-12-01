@@ -141,8 +141,10 @@ solo_propias. Devuelve items, total, pagina y tamano, con orden fecha/id descend
 Mantiene los filtros de visibilidad del servicio anterior. Angular muestra páginas
 de 50, cancela solicitudes obsoletas al cambiar filtros y ofrece reintento en error.
 El endpoint anterior /ordenes conserva su lista limitada a 500 para clientes viejos.
-La paginación de otros catálogos/reportes y las mediciones de rendimiento siguen
-siendo trabajo posterior; no se ha realizado una prueba de carga sobre Render.
+El detalle de baches en Análisis dispone de `/analitica/baches/pagina` con
+`items` y `hay_siguiente`. Otros catálogos todavía devuelven listas completas.
+La CI ejecuta carga de lecturas sobre un stack desechable; sus resultados no
+representan la latencia ni la capacidad de Render y Supabase en producción.
 
 ## Medición de las operaciones de un turno
 
