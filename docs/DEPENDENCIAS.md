@@ -1,23 +1,11 @@
-# Dependencias y escaneo de seguridad
+# Dependencias y verificación de seguridad
+
+Esta guía describe la comprobación declarada en la CI, no el estado permanente de las vulnerabilidades externas. Consultar el resultado de la ejecución correspondiente a cada commit antes de aprobar una actualización.
 
 ## Backend
 
-El escaneo se ejecuta en CI con `pip-audit` sobre `requirements.txt`:
+- `requirements.txt` fija las versiones utilizadas por la imagen Python 3.12 de producción; `requirements-dev.txt` agrega Pytest, Ruff y pip-audit.
+- GitHub Actions ejecuta `pip-audit -r requirements.txt --strict`, `ruff check app tests scripts/backup_postgres.py scripts/backup_render.py` y la suite Pytest con PostgreSQL 16 y cobertura mínima del 70 %.
+- Dependabot abre solicitudes de actualización. Después de cambiar una dependencia revisar el lock/versión instalada, la compatibilidad de Python, los resultados de auditoría y las pruebas antes de integrarla.
 
-```bash
-docker build --target desarrollo -t datacontrol-test .
-docker run --rm -v "$PWD":/code -w /code datacontrol-test \
-  sh -lc 'pip-audit -r requirements.txt --strict'
-```
-
-Estado al cerrar Sprint 3: **sin vulnerabilidades conocidas**.
-
-Reglas:
-
-- Las versiones de producción están fijadas en `requirements.txt`.
-- Un cambio de dependencia debe pasar pruebas unitarias, integración con
-  PostgreSQL, `ruff` y `pip-audit` antes de mergear.
-- Dependabot abre PR semanales; no se mergean automáticamente.
-- Si una vulnerabilidad no se puede corregir todavía, se documenta aquí el
-  CVE/GHSA, por qué no aplica y hasta cuándo se acepta. No se usa
-  `--ignore-vuln` sin esa justificación.
+Una ejecución aprobada solo acredita la revisión de dependencias en ese momento. No documentar un número fijo de vulnerabilidades como si fuera una garantía futura. Si se aceptara temporalmente una vulnerabilidad, registrar identificador, alcance, motivo y fecha de nueva revisión junto al cambio correspondiente.
