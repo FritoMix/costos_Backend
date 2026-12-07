@@ -95,6 +95,11 @@ Revisar especialmente:
 - La consulta "Tablas sin SELECT para el usuario de la API" debe mostrar
   únicamente `auditoria_operaciones` (es intencional: la app solo inserta
   eventos; una pantalla de auditoría requeriría conceder `SELECT` aparte).
+- El ORM inserta la auditoría con `implicit_returning=False`
+  (`app/db/auditoria.py`). Sin esa opción, SQLAlchemy usa `RETURNING id,
+  fecha` y PostgreSQL exige `SELECT` para devolver esas columnas, lo que
+  rompe el registro con el rol restringido. La prueba
+  `test_la_auditoria_se_inserta_sin_returning` protege esta configuración.
 
 ---
 

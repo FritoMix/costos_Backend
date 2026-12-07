@@ -12,6 +12,11 @@ from app.db.base import Base
 
 class EventoOperacion(Base):
     __tablename__ = "auditoria_operaciones"
+    # La API solo tiene INSERT sobre esta tabla (append-only). Desactivar el
+    # RETURNING implícito evita que PostgreSQL exija SELECT para recuperar el
+    # id o la fecha generados, y mantiene el historial fuera de su alcance.
+    __table_args__ = {"implicit_returning": False}
+
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     recurso: Mapped[str] = mapped_column(String(40))
     recurso_id: Mapped[int]
