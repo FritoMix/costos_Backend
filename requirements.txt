@@ -20,7 +20,7 @@ sqlalchemy==2.1.9
 psycopg[binary]==3.3.9
 
 # --- Seguridad ---
-bcrypt==5.0.0
+bcrypt==5.1.0
 pyjwt==2.15.1
 
 # --- Exportacion a Excel ---
