@@ -83,7 +83,7 @@ ORDER BY estado_envio;
 
 \echo '=== Auditoría ==='
 SELECT count(*) AS eventos_auditoria FROM auditoria_operaciones;
-SELECT max(creado_en) AS ultimo_evento FROM auditoria_operaciones;
+SELECT max(fecha) AS ultimo_evento FROM auditoria_operaciones;
 
 \echo '=== Migraciones aplicadas ==='
 SELECT version, aplicada_en
