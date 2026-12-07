@@ -8,6 +8,7 @@ Esta guía acompaña a:
 - `scripts/seguridad_roles.sql` — crea/endurece los roles y permisos.
 - `scripts/verificar_seguridad_bd.sql` — auditoría de solo lectura.
 - `app/db/cli_migraciones.py` — aplica migraciones sin arrancar la API.
+- `DESPLIEGUE_SEGURIDAD_BD.md` — runbook de despliegue (staging/producción) y diff propuesto de `render.yaml`.
 
 El objetivo es que la API use un usuario **sin permisos de DDL** y que las
 migraciones se ejecuten en un paso separado con un usuario distinto. Así, un
