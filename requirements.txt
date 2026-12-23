@@ -4,10 +4,10 @@
 # hoy y dentro de un ano, aunque salgan versiones nuevas.
 
 # --- Servidor web / API ---
-fastapi==0.165.0
-uvicorn[standard]==0.54.0
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
 pydantic==2.14.4
-pydantic-settings==2.16.3
+pydantic-settings==2.16.4
 
 # --- Base de datos ---
 # El esquema lo maneja Flyway (backend/migraciones). SQLAlchemy solo lee y
@@ -17,10 +17,10 @@ pydantic-settings==2.16.3
 # ni compilar nada): hay versiones para glibc (manylinux, en el CI) y para
 # musl (musllinux, en la imagen Alpine). Asi funciona igual en ambos.
 sqlalchemy==2.1.9
-psycopg[binary]==3.3.9
+psycopg[binary]==3.3.10
 
 # --- Seguridad ---
-bcrypt==5.0.0
+bcrypt==5.1.0
 pyjwt==2.15.1
 
 # --- Exportacion a Excel ---
