@@ -68,6 +68,8 @@ class TipoAceiteSalida(BaseModel):
     densidad_kg_por_litro: Decimal
     proveedor: str | None
     activo: bool
+    # Categorías donde aplica. Vacío: no restringe (compatibilidad).
+    categoria_ids: list[int] = []
 
 
 class TipoAceiteGuardar(BaseModel):
@@ -75,6 +77,8 @@ class TipoAceiteGuardar(BaseModel):
     densidad_kg_por_litro: Decimal = Field(gt=Decimal("0.5"), lt=Decimal("1.2"))
     proveedor: str | None = Field(default=None, max_length=150)
     activo: bool = True
+    # None (cliente viejo): conserva las categorías que ya tenía.
+    categoria_ids: list[int] | None = None
 
 
 class LineaSalida(BaseModel):
