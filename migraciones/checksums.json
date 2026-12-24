@@ -32,5 +32,5 @@
   "V31__hornos_batch.sql": "7ccf27e5414fa3194941177119cc5ca2591e35d8827b13bc7d1edf1b20ea2029",
   "V32__revocar_codigo_compartido_v30.sql": "ced11f917f6717eb571e1c1d526a5e0425aad73db2c4f362ce11868465d90676",
   "V33__estado_envio_codigos_correo.sql": "ac2065a1e106c9ac9990f56e9c44dc6546df50cd22fd16b90318bdc803a08fc1",
-  "V34__aceite_palma.sql": "213c9071215833db542b60ba175469764c87ac5da9a83489b088e87bd1c3a35d"
+  "V34__categorias_por_aceite.sql": "0fc47d5b05ff0fb673c2882c542a4ad36ec3d60818cc389aaf10faba783cbb36"
 }

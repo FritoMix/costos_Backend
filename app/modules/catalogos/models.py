@@ -47,6 +47,16 @@ categoria_sabor = Table(
 )
 
 
+# Categorías de producto donde aplica cada aceite (V34). Un aceite sin
+# categorías asignadas no restringe su uso (compatibilidad con datos previos).
+aceite_categoria = Table(
+    "aceite_categoria",
+    Base.metadata,
+    Column("aceite_id", ForeignKey("tipos_aceite.id", ondelete="CASCADE"), primary_key=True),
+    Column("categoria_id", ForeignKey("categorias_producto.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
 class CategoriaProducto(Base):
     __tablename__ = "categorias_producto"
 
@@ -150,6 +160,13 @@ class TipoAceite(Base):
     densidad_kg_por_litro: Mapped[Decimal] = mapped_column(Numeric(6, 4))
     proveedor: Mapped[str | None] = mapped_column(String(150), nullable=True)
     activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+
+    # Categorías de producto donde aplica este aceite (V34).
+    categorias: Mapped[list["CategoriaProducto"]] = relationship(secondary=aceite_categoria)
+
+    @property
+    def categoria_ids(self) -> list[int]:
+        return sorted(c.id for c in self.categorias)
 
     def __repr__(self) -> str:
         return f"<TipoAceite {self.nombre}>"
