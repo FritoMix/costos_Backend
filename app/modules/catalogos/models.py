@@ -47,7 +47,7 @@ categoria_sabor = Table(
 )
 
 
-# Categorías de producto donde aplica cada aceite (V34). Un aceite sin
+# Categorías de producto donde aplica cada aceite (V35). Un aceite sin
 # categorías asignadas no restringe su uso (compatibilidad con datos previos).
 aceite_categoria = Table(
     "aceite_categoria",
@@ -161,7 +161,7 @@ class TipoAceite(Base):
     proveedor: Mapped[str | None] = mapped_column(String(150), nullable=True)
     activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
 
-    # Categorías de producto donde aplica este aceite (V34).
+    # Categorías de producto donde aplica este aceite (V35).
     categorias: Mapped[list["CategoriaProducto"]] = relationship(secondary=aceite_categoria)
 
     @property

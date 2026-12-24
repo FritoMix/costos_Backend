@@ -1,4 +1,4 @@
--- V34: enlaza los tipos de aceite con las categorías de producto que pueden usarlo.
+-- V35: enlaza los tipos de aceite con las categorías de producto que pueden usarlo.
 -- Una categoría sin aceites asignados no restringe la selección (compatibilidad).
 
 CREATE TABLE aceite_categoria (
