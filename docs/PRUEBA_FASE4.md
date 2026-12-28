@@ -168,6 +168,24 @@ La separación de roles de la ruta A quedó validada de extremo a extremo:
 - El usuario de solo lectura no accede a credenciales ni sesiones.
 - Las 385 pruebas automatizadas pasan con la conexión restringida.
 
+## Revalidación del 28/12/2026 sobre V35
+
+Tras fusionar V34 (`aceite palma`) y V35 (`categorias por aceite`) y aplicar el
+arreglo del limitador (exención de `/salud`, `/vivo` y `/listo`), se repitió la
+validación sobre una copia desechable (`dc_f4_v35`) restaurada desde la base
+local y con los roles creados con `scripts/seguridad_roles.sql`:
+
+| Comprobación | Resultado |
+|---|---|
+| `python -m app.db.cli_migraciones` como dueño (`datacontrol`) | `0` pendientes, salida `0` |
+| API con `MIGRAR_AL_ARRANCAR=false` y `datacontrol_app` | arranca y responde |
+| `/api/v1/vivo` × 130 seguidas | `200` en todas (sin `429`) |
+| `POST /api/v1/auth/login`, catálogos, analítica y proyección de Bodega | `200` |
+| `POST /api/v1/ordenes` (escritura + auditoría append-only) | `201`, evento registrado |
+| `has_table_privilege('datacontrol_app', 'auditoria_operaciones', ...)` | `INSERT=t`, `SELECT=f`, `UPDATE=f` |
+| `SELECT` sobre `auditoria_operaciones` / `CREATE TABLE` como `datacontrol_app` | `permission denied` |
+| `ruff` + `pytest` sobre la rama rebaseada a `main` | limpio, 91,79 % de cobertura |
+
 ## Limpieza
 
 Cuando termine la validación:
