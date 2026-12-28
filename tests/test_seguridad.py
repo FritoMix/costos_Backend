@@ -67,3 +67,16 @@ def test_un_token_vencido_se_rechaza(monkeypatch):
 
     with pytest.raises(CredencialesInvalidas):
         leer_token_acceso(token)
+
+
+def test_la_auditoria_se_inserta_sin_returning():
+    """
+    La API solo tiene INSERT sobre auditoria_operaciones.
+
+    Si SQLAlchemy usara RETURNING para recuperar id/fecha, PostgreSQL exigiría
+    SELECT y la app no podría registrar eventos con el rol restringido. Esta
+    prueba evita que alguien quite la opción sin darse cuenta.
+    """
+    from app.db.auditoria import EventoOperacion
+
+    assert EventoOperacion.__table__.implicit_returning is False
