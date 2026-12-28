@@ -45,6 +45,11 @@ class FormatoJSON(logging.Formatter):
             "logger": record.name,
             "mensaje": record.getMessage(),
         }
+        # Solo campos declarados: evita filtrar secretos por `extra`.
+        for clave in ("evento", "estado", "latencia_ms", "request_id"):
+            valor = getattr(record, clave, None)
+            if valor is not None:
+                linea[clave] = valor
         if record.exc_info:
             linea["excepcion"] = self.formatException(record.exc_info)
         return json.dumps(linea, ensure_ascii=False)
@@ -209,6 +214,19 @@ async def middleware_trazabilidad(request, call_next):
             duracion_ms,
             operacion,
         )
+
+    # Eventos con campos estables para alertas por log (Render, Sentry, Loki...).
+    # No incluyen cabeceras, parámetros de consulta ni cuerpo: solo ruta y métricas.
+    campos = {
+        "evento": "",
+        "estado": respuesta.status_code,
+        "latencia_ms": round(duracion_ms, 1),
+        "request_id": request_id,
+    }
+    if respuesta.status_code >= 500:
+        logger.error("api.error_5xx", extra={**campos, "evento": "api.error_5xx"})
+    elif duracion_ms >= settings.log_latencia_ms:
+        logger.warning("api.lento", extra={**campos, "evento": "api.lento"})
     return respuesta
 
 
