@@ -1,5 +1,8 @@
 # Plantilla opcional. No está incluida en render.yaml ni crea servicios por sí sola.
 # Crear/sincronizar este Blueprint tiene costo. Revisar primero docs/RESPALDOS_DRIVE.md.
+# Antes de activar: comprobar SHOW server_version en el destino y ajustar
+# POSTGRES_IMAGE en deploy/backup.Dockerfile a esa versión mayor (por defecto 17;
+# un cliente 17 no puede restaurar sobre un servidor 16).
 services:
   - type: cron
     name: datacontrol-backup-drive

@@ -5,6 +5,15 @@ Crear un Cron Job en Render implica un servicio adicional con facturación; no s
 crea automáticamente al subir este repositorio. Usar la plantilla separada
 `render.backups.yaml` solo después de completar las comprobaciones siguientes.
 
+> **Versión del cliente PostgreSQL (crítico):** `deploy/backup.Dockerfile`
+> usa `postgres:17-alpine` por defecto. Si el servidor de la base es 16, el
+> `pg_restore` 17 falla al restaurar (`unrecognized configuration parameter
+> "transaction_timeout"`). Comprobar `SHOW server_version;` en el destino y
+> construir el ejecutor con `--build-arg POSTGRES_IMAGE=postgres:<versión>-alpine`
+> igual o anterior a la del servidor antes de activar el Cron Job. El simulacro
+> del 28/12/2026 sobre V35 con cliente 16 y servidor 16 restauró correctamente;
+> con cliente 17 y servidor 16 falló.
+
 ## 1. Autorizar Drive desde tu computador
 
 Instalar rclone y age desde sus sitios oficiales o el gestor de paquetes del
@@ -117,6 +126,25 @@ copias locales y estas son efímeras en Render. Revisar cuota y conservar copias
 anteriores; cualquier limpieza externa debe acordarse y probarse por separado.
 Una propuesta es conservar 30 días, pero esta plantilla no elimina archivos de
 Drive ni garantiza esa retención. No vaciar copias previas antes del simulacro.
+
+## 6. Simulacro sobre V35 (28/12/2026, entorno local)
+
+Ejecutado con `deploy/backup.Dockerfile` construido con
+`--build-arg POSTGRES_IMAGE=postgres:16-alpine`, sobre una copia de la base
+local (`datacontrol_dr_test`, V35), identidad `age` temporal y sin tocar
+producción:
+
+| Paso | Resultado |
+|---|---|
+| `backup_postgres.py backup` (cifrado + manifiesto SHA-256) | `estado: guardado`, `.dump.age` + `.dump.age.json` |
+| `backup_postgres.py restore-test` | `estado: restaurado`, 35 migraciones, 4 usuarios, 27 órdenes, 16 150,00 kg programados |
+| Duración de la restauración | 0,78 s en local (base pequeña; no extrapolar a producción) |
+| Cliente 17 sobre servidor 16 | **Fallo**: `unrecognized configuration parameter "transaction_timeout"` |
+
+**Objetivo operativo propuesto (pendiente de aprobación):** RPO ≤ 24 h con una
+copia cifrada diaria a las 07:00 y RTO ≤ 1 h incluyendo descarga, descifrado y
+simulacro. Confirmar en producción la versión del servidor y el tamaño real
+antes de fijar el horario y medir el RTO definitivo.
 
 Fuentes: https://rclone.org/drive/ ; https://render.com/docs/cronjobs ;
 https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore .
