@@ -7,9 +7,12 @@ MISMA instancia, sin crear importaciones circulares entre modulos.
 
 Detras de Nginx, request.client.host es la IP del proxy, no la del
 navegador. Si se usara tal cual, todos los usuarios compartirian el mismo
-cupo de 120 peticiones por minuto. Por eso se lee X-Real-IP, pero SOLO
-cuando la conexion viene de un proxy de la red interna: cualquiera puede
-inventar esa cabecera desde Internet.
+cupo de 120 peticiones por minuto. Por eso se leen X-Real-IP y
+X-Forwarded-For, pero SOLO cuando la conexion viene de un proxy de
+confianza: cualquiera puede inventar esa cabecera desde Internet.
+
+Las revisiones de salud (/salud, /vivo, /listo) nunca se limitan: un
+healthcheck devolviendo 429 haria que el orquestador reinicie una API sana.
 """
 
 import inspect
@@ -34,41 +37,51 @@ _REDES_DE_CONFIANZA = (
 )
 
 
+# Rutas de revision de estado: no consumen cupo ni devuelven 429 nunca.
+RUTAS_SIN_LIMITE = frozenset({"/api/v1/salud", "/api/v1/vivo", "/api/v1/listo"})
+
+
 def _es_proxy_de_confianza(host: str) -> bool:
     try:
         direccion = ip_address(host)
     except ValueError:
         return False
-    return any(direccion in red for red in _REDES_DE_CONFIANZA)
+    return any(direccion in red for red in (*_REDES_DE_CONFIANZA, *settings.redes_proxy_confianza))
 
 
 def obtener_ip_cliente(request: Request) -> str:
     """
     IP real del cliente para el limite de peticiones.
 
-    Nginx envia X-Real-IP (y X-Forwarded-For) con la IP del navegador. Solo
-    se confia en esa cabecera si quien conecta es un proxy de la red interna;
-    de lo contrario se usa la IP de la conexion, para que nadie pueda saltarse
-    el limite inventando una cabecera.
+    Nginx envia X-Real-IP con la IP del navegador. Detras de varios proxies
+    (Vercel -> Render, por ejemplo) se recorre X-Forwarded-For de derecha a
+    izquierda saltando los proxies de confianza, para quedarse con la primera
+    IP externa y no compartir el cupo entre todos los operarios. Solo se
+    confia en esas cabeceras si quien conecta es un proxy de confianza; de lo
+    contrario se usa la IP de la conexion para evitar suplantacion.
     """
     host = request.client.host if request.client else "127.0.0.1"
     if not _es_proxy_de_confianza(host):
         return host
 
+    reenviadas = request.headers.get("x-forwarded-for", "")
+    for candidato in reversed([ip.strip() for ip in reenviadas.split(",") if ip.strip()]):
+        try:
+            direccion = ip_address(candidato)
+        except ValueError:
+            # Cadena manipulada: se deja de recorrer la cabecera.
+            break
+        if not _es_proxy_de_confianza(str(direccion)):
+            return str(direccion)
+
     ip_real = request.headers.get("x-real-ip", "").strip()
-    if not ip_real:
-        reenviadas = request.headers.get("x-forwarded-for", "")
-        ip_real = reenviadas.split(",")[0].strip()
-
-    if not ip_real:
-        return host
-
-    try:
-        ip_address(ip_real)
-    except ValueError:
-        # Cabecera corrupta o manipulada: se ignora.
-        return host
-    return ip_real
+    if ip_real:
+        try:
+            return str(ip_address(ip_real))
+        except ValueError:
+            # Cabecera corrupta o manipulada: se ignora.
+            pass
+    return host
 
 
 limiter = Limiter(key_func=obtener_ip_cliente, default_limits=[settings.rate_limit_minute])
@@ -114,7 +127,7 @@ class MiddlewareLimite(SlowAPIMiddleware):
     """Aplica el limite global y los limites por ruta con el router actual."""
 
     async def dispatch(self, request: Request, call_next):
-        if not limiter.enabled:
+        if not limiter.enabled or request.url.path in RUTAS_SIN_LIMITE:
             return await call_next(request)
 
         handler = buscar_handler(request.app.routes, request.scope)

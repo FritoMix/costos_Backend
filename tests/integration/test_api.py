@@ -819,10 +819,12 @@ def test_el_limite_global_responde_429(cliente: TestClient):
     _login(cliente)
     limiter.reset()
 
+    # /salud, /vivo y /listo estan eximidos del limitador: se usa una ruta
+    # normal autenticada para comprobar el cupo global.
     for _ in range(120):
-        assert cliente.get(f"{API}/salud").status_code == 200
+        assert cliente.get(f"{API}/catalogos/turnos").status_code == 200
 
-    respuesta = cliente.get(f"{API}/salud")
+    respuesta = cliente.get(f"{API}/catalogos/turnos")
     assert respuesta.status_code == 429
     assert "Demasiadas peticiones" in respuesta.json()["detail"]
 

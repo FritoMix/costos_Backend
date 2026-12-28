@@ -8,8 +8,9 @@ escritas a mano.
 """
 
 from functools import lru_cache
+from ipaddress import IPv4Network, IPv6Network, ip_network
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 
@@ -69,6 +70,12 @@ class Settings(BaseSettings):
     # 120/min por IP es de sobra para un operario humano. Se baja con
     # RATE_LIMIT_MINUTE si hace falta apretar la proteccion.
     rate_limit_minute: str = "120/minute"
+    # Redes de proxies externos de confianza (CIDRs separadas por comas),
+    # ademas de loopback y RFC 1918. Sirve cuando la API esta detras de un
+    # proveedor que anade X-Forwarded-For (Vercel, Cloudflare, balanceador).
+    # Solo se debe configurar si ese proxy SIEMPRE sobrescribe o anade la
+    # cabecera: de lo contrario un cliente podria inventar su IP.
+    proxy_confianza: str = ""
 
     # --- Cookie de sesion ---
     # El token de sesion viaja en una cookie HttpOnly: el JavaScript del
@@ -107,6 +114,28 @@ class Settings(BaseSettings):
         # (DATABASE_URL) como por su nombre en Python.
         populate_by_name=True,
     )
+
+    @field_validator("proxy_confianza")
+    @classmethod
+    def validar_proxy_confianza(cls, valor: str) -> str:
+        for entrada in valor.split(","):
+            entrada = entrada.strip()
+            if not entrada:
+                continue
+            try:
+                ip_network(entrada, strict=False)
+            except ValueError as exc:
+                raise ValueError(f"PROXY_CONFIANZA contiene una red inválida: {entrada}") from exc
+        return valor
+
+    @property
+    def redes_proxy_confianza(self) -> list[IPv4Network | IPv6Network]:
+        """Redes adicionales cuyo X-Forwarded-For se acepta, ya validadas."""
+        return [
+            ip_network(entrada.strip(), strict=False)
+            for entrada in self.proxy_confianza.split(",")
+            if entrada.strip()
+        ]
 
     @model_validator(mode="after")
     def validar_produccion(self) -> "Settings":
