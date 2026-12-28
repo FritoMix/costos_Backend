@@ -4,7 +4,7 @@
 # hoy y dentro de un ano, aunque salgan versiones nuevas.
 
 # --- Servidor web / API ---
-fastapi==0.168.3
+fastapi==0.168.4
 uvicorn[standard]==0.58.0
 pydantic==2.14.4
 pydantic-settings==2.16.4
