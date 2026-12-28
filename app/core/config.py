@@ -94,6 +94,10 @@ class Settings(BaseSettings):
     # en el .env como una lista JSON, que es mucho mas incomodo de mantener.
     cors_origins: str = "http://localhost:4200"
 
+    # Umbral de latencia para emitir el evento `api.lento` en el log.
+    # Sirve de señal temprana antes de que los usuarios reporten lentitud.
+    log_latencia_ms: int = Field(default=1500, ge=100, le=60_000)
+
     # --- Administrador inicial ---
     admin_username: str = "admin"
     admin_nombre_completo: str = "Administrador DATACONTROL"
