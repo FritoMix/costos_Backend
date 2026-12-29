@@ -271,6 +271,33 @@ def eliminar_aceite(aceite_id: int, db: BD, _: SoloAdmin) -> None:
     service.eliminar_aceite(db, aceite_id)
 
 
+# --- Materias primas (V36/V37) ----------------------------------------------
+
+
+@router.get("/materias-primas", response_model=list[MateriaPrimaSalida])
+def listar_materias_primas(db: BD, _: VeCatalogos, solo_activas: bool = False):
+    return service.listar_materias_primas(db, solo_activas)
+
+
+@router.post(
+    "/materias-primas", response_model=MateriaPrimaSalida, status_code=status.HTTP_201_CREATED
+)
+def crear_materia_prima(datos: MateriaPrimaGuardar, db: BD, _: SoloAdmin):
+    return service.crear_materia_prima(db, datos)
+
+
+@router.put("/materias-primas/{materia_prima_id}", response_model=MateriaPrimaSalida)
+def actualizar_materia_prima(
+    materia_prima_id: int, datos: MateriaPrimaGuardar, db: BD, _: SoloAdmin
+):
+    return service.actualizar_materia_prima(db, materia_prima_id, datos)
+
+
+@router.delete("/materias-primas/{materia_prima_id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_materia_prima(materia_prima_id: int, db: BD, _: SoloAdmin) -> None:
+    service.eliminar_materia_prima(db, materia_prima_id)
+
+
 # --- Asignacion de materias primas a categorias (V36/V37) --------------------
 
 
