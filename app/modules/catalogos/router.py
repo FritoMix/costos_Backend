@@ -25,8 +25,6 @@ from app.modules.catalogos.schemas import (
     HornoGuardar,
     HornoSalida,
     LineaSalida,
-    MateriaPrimaGuardar,
-    MateriaPrimaSalida,
     MuestraDensidadCrear,
     MuestraDensidadSalida,
     ProductoGuardar,
@@ -273,31 +271,27 @@ def eliminar_aceite(aceite_id: int, db: BD, _: SoloAdmin) -> None:
     service.eliminar_aceite(db, aceite_id)
 
 
-# --- Materias primas por categoría (V36) ------------------------------------
-
-
-@router.get("/materias-primas", response_model=list[MateriaPrimaSalida])
-def listar_materias_primas(db: BD, _: VeCatalogos, solo_activas: bool = False):
-    return service.listar_materias_primas(db, solo_activas)
+# --- Asignacion de materias primas a categorias (V36/V37) --------------------
 
 
 @router.post(
-    "/materias-primas", response_model=MateriaPrimaSalida, status_code=status.HTTP_201_CREATED
+    "/categorias/{categoria_id}/materias-primas/{materia_prima_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
 )
-def crear_materia_prima(datos: MateriaPrimaGuardar, db: BD, _: SoloAdmin):
-    return service.crear_materia_prima(db, datos)
+def asignar_materia_prima_a_categoria(
+    categoria_id: int, materia_prima_id: int, db: BD, _: SoloAdmin
+) -> None:
+    service.asignar_materia_prima_a_categoria(db, categoria_id, materia_prima_id)
 
 
-@router.put("/materias-primas/{materia_prima_id}", response_model=MateriaPrimaSalida)
-def actualizar_materia_prima(
-    materia_prima_id: int, datos: MateriaPrimaGuardar, db: BD, _: SoloAdmin
-):
-    return service.actualizar_materia_prima(db, materia_prima_id, datos)
-
-
-@router.delete("/materias-primas/{materia_prima_id}", status_code=status.HTTP_204_NO_CONTENT)
-def eliminar_materia_prima(materia_prima_id: int, db: BD, _: SoloAdmin) -> None:
-    service.eliminar_materia_prima(db, materia_prima_id)
+@router.delete(
+    "/categorias/{categoria_id}/materias-primas/{materia_prima_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def desasignar_materia_prima_de_categoria(
+    categoria_id: int, materia_prima_id: int, db: BD, _: SoloAdmin
+) -> None:
+    service.desasignar_materia_prima_de_categoria(db, categoria_id, materia_prima_id)
 
 
 # --- Lineas de produccion y variedades (V21) --------------------------------
