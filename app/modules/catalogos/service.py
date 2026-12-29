@@ -19,6 +19,7 @@ from app.modules.catalogos.models import (
     ConfiguracionPlanta,
     Horno,
     Linea,
+    MateriaPrima,
     MuestraDensidadAceite,
     Producto,
     Sabor,
@@ -26,6 +27,7 @@ from app.modules.catalogos.models import (
     TipoDesperdicio,
     Turno,
     Variedad,
+    categoria_materia_prima,
     horno_categoria,
 )
 from app.modules.catalogos.schemas import (
@@ -33,6 +35,7 @@ from app.modules.catalogos.schemas import (
     CategoriaGuardar,
     ConfiguracionGuardar,
     HornoGuardar,
+    MateriaPrimaGuardar,
     MuestraDensidadCrear,
     ProductoGuardar,
     TipoAceiteGuardar,
