@@ -19,6 +19,7 @@ from app.modules.catalogos.models import (
     ConfiguracionPlanta,
     Horno,
     Linea,
+    MateriaPrima,
     MuestraDensidadAceite,
     Producto,
     Sabor,
@@ -26,6 +27,7 @@ from app.modules.catalogos.models import (
     TipoDesperdicio,
     Turno,
     Variedad,
+    categoria_materia_prima,
     horno_categoria,
 )
 from app.modules.catalogos.schemas import (
@@ -33,6 +35,7 @@ from app.modules.catalogos.schemas import (
     CategoriaGuardar,
     ConfiguracionGuardar,
     HornoGuardar,
+    MateriaPrimaGuardar,
     MuestraDensidadCrear,
     ProductoGuardar,
     TipoAceiteGuardar,
@@ -106,6 +109,7 @@ def actualizar_categoria(db: Session, categoria_id: int, datos: CategoriaGuardar
     categoria.nombre = nombre
     categoria.activo = datos.activo
     _aplicar_sabores(db, categoria, datos.sabor_ids)
+    _aplicar_materias_primas(db, categoria, datos.materia_prima_ids)
     db.commit()
     db.refresh(categoria)
     return categoria
@@ -798,4 +802,89 @@ def eliminar_variedad(db: Session, variedad_id: int) -> None:
             f'No se puede eliminar "{variedad.nombre}": ya se usó en órdenes. Puedes desactivarla.'
         )
     db.delete(variedad)
+    db.commit()
+
+
+# --- Materias primas por categoría (V36) ------------------------------------
+
+
+def listar_materias_primas(db: Session, solo_activas: bool = False) -> list[MateriaPrima]:
+    consulta = (
+        select(MateriaPrima)
+        .options(selectinload(MateriaPrima.categorias))
+        .order_by(MateriaPrima.nombre)
+    )
+    if solo_activas:
+        consulta = consulta.where(MateriaPrima.activo == True)  # noqa: E712
+    return list(db.scalars(consulta).all())
+
+
+def _aplicar_materias_primas(
+    db: Session, categoria: CategoriaProducto, materia_prima_ids: list[int] | None
+) -> None:
+    """Asigna materias primas a una categoría. None = conservar (cliente viejo)."""
+    if materia_prima_ids is None:
+        return
+    materias = []
+    for materia_prima_id in dict.fromkeys(materia_prima_ids):
+        materia = db.get(MateriaPrima, materia_prima_id)
+        if materia is None:
+            raise ErrorDeValidacion("Una de las materias primas seleccionadas no existe.")
+        materias.append(materia)
+    categoria.materias_primas = materias
+
+
+def crear_materia_prima(db: Session, datos: MateriaPrimaGuardar) -> MateriaPrima:
+    nombre = datos.nombre.strip()
+    _nombre_libre(db, MateriaPrima, MateriaPrima.nombre, nombre, None)
+    materia = MateriaPrima(nombre=nombre, activo=datos.activo)
+    _aplicar_materias_primas_categoria(db, materia, datos.categoria_ids)
+    db.add(materia)
+    db.commit()
+    db.refresh(materia)
+    return materia
+
+
+def _aplicar_materias_primas_categoria(
+    db: Session, materia: MateriaPrima, categoria_ids: list[int] | None
+) -> None:
+    """Asigna categorías a una materia prima. None = conservar (cliente viejo)."""
+    if categoria_ids is None:
+        return
+    categorias = []
+    for categoria_id in dict.fromkeys(categoria_ids):
+        categoria = db.get(CategoriaProducto, categoria_id)
+        if categoria is None:
+            raise ErrorDeValidacion("Una de las categorías seleccionadas no existe.")
+        categorias.append(categoria)
+    materia.categorias = categorias
+
+
+def actualizar_materia_prima(
+    db: Session, materia_prima_id: int, datos: MateriaPrimaGuardar
+) -> MateriaPrima:
+    materia = _obtener(db, MateriaPrima, materia_prima_id, "Esa materia prima")
+    nombre = datos.nombre.strip()
+    _nombre_libre(db, MateriaPrima, MateriaPrima.nombre, nombre, materia_prima_id)
+    materia.nombre = nombre
+    materia.activo = datos.activo
+    _aplicar_materias_primas_categoria(db, materia, datos.categoria_ids)
+    db.commit()
+    db.refresh(materia)
+    return materia
+
+
+def eliminar_materia_prima(db: Session, materia_prima_id: int) -> None:
+    materia = _obtener(db, MateriaPrima, materia_prima_id, "Esa materia prima")
+    if _existe(
+        db,
+        select(categoria_materia_prima.c.categoria_id).where(
+            categoria_materia_prima.c.materia_prima_id == materia_prima_id
+        ),
+    ):
+        raise ErrorDeValidacion(
+            f'No se puede eliminar "{materia.nombre}": ya está asignada a una o más categorías. '
+            "Puedes desactivarla en su lugar."
+        )
+    db.delete(materia)
     db.commit()

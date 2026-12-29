@@ -27,11 +27,15 @@ class CatalogoGuardar(BaseModel):
 class CategoriaSalida(CatalogoSalida):
     # Sabores permitidos (V23). Vacio: acepta todos los sabores activos.
     sabor_ids: list[int] = []
+    # Materias primas asociadas (V36). Vacio: no restringe.
+    materia_prima_ids: list[int] = []
 
 
 class CategoriaGuardar(CatalogoGuardar):
     # None (cliente viejo que no lo envia): conserva los sabores que tenia.
     sabor_ids: list[int] | None = None
+    # None (cliente viejo): conserva las materias primas que ya tenía.
+    materia_prima_ids: list[int] | None = None
 
 
 # --- Turnos ----------------------------------------------------------------
@@ -257,3 +261,23 @@ class DensidadVigenteSalida(BaseModel):
     horno_nombre: str
     fecha: date | None
     densidad_kg_por_litro: Decimal | None
+
+
+# --- Materias primas por categoría (V36) ------------------------------------
+
+
+class MateriaPrimaSalida(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    nombre: str
+    activo: bool
+    # Categorías que usan esta materia prima.
+    categoria_ids: list[int] = []
+
+
+class MateriaPrimaGuardar(BaseModel):
+    nombre: str = Field(min_length=1, max_length=100)
+    activo: bool = True
+    # None (cliente viejo): conserva las categorías actuales.
+    categoria_ids: list[int] | None = None

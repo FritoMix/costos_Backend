@@ -56,6 +56,35 @@ aceite_categoria = Table(
     Column("categoria_id", ForeignKey("categorias_producto.id", ondelete="CASCADE"), primary_key=True),
 )
 
+# Materias primas que puede producir cada categoría (V36). Una categoría sin
+# materias primas asignadas no restringe (compatibilidad). El administrador
+# define la materia prima predeterminada por categoría desde Catálogos.
+categoria_materia_prima = Table(
+    "categoria_materia_prima",
+    Base.metadata,
+    Column("categoria_id", ForeignKey("categorias_producto.id", ondelete="CASCADE"), primary_key=True),
+    Column("materia_prima_id", ForeignKey("materias_primas.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class MateriaPrima(Base):
+    """Materia prima que se usa para producir una categoría de producto (V36)."""
+
+    __tablename__ = "materias_primas"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nombre: Mapped[str] = mapped_column(String(100), unique=True)
+    activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+
+    categorias: Mapped[list["CategoriaProducto"]] = relationship(secondary=categoria_materia_prima)
+
+    @property
+    def categoria_ids(self) -> list[int]:
+        return sorted(c.id for c in self.categorias)
+
+    def __repr__(self) -> str:
+        return f"<MateriaPrima {self.nombre}>"
+
 
 class CategoriaProducto(Base):
     __tablename__ = "categorias_producto"
@@ -68,10 +97,17 @@ class CategoriaProducto(Base):
     # Se carga solo cuando se usa (catalogo de categorias y saborizado); no con
     # cada orden que trae su categoria.
     sabores: Mapped[list["Sabor"]] = relationship(secondary=categoria_sabor)
+    # Materias primas asociadas (V36): se carga con selectin en el listado de
+    # categorías para que el asistente de órdenes pueda mostrarlas.
+    materias_primas: Mapped[list["MateriaPrima"]] = relationship(secondary=categoria_materia_prima)
 
     @property
     def sabor_ids(self) -> list[int]:
         return sorted(s.id for s in self.sabores)
+
+    @property
+    def materia_prima_ids(self) -> list[int]:
+        return sorted(m.id for m in self.materias_primas)
 
     def __repr__(self) -> str:
         return f"<CategoriaProducto {self.nombre}>"
