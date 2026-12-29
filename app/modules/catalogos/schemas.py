@@ -270,6 +270,7 @@ class MateriaPrimaSalida(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    codigo: str | None
     nombre: str
     activo: bool
     # Categorías que usan esta materia prima.
@@ -277,6 +278,7 @@ class MateriaPrimaSalida(BaseModel):
 
 
 class MateriaPrimaGuardar(BaseModel):
+    codigo: str | None = Field(default=None, max_length=30)
     nombre: str = Field(min_length=1, max_length=100)
     activo: bool = True
     # None (cliente viejo): conserva las categorías actuales.

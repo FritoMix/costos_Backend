@@ -837,7 +837,13 @@ def _aplicar_materias_primas(
 def crear_materia_prima(db: Session, datos: MateriaPrimaGuardar) -> MateriaPrima:
     nombre = datos.nombre.strip()
     _nombre_libre(db, MateriaPrima, MateriaPrima.nombre, nombre, None)
-    materia = MateriaPrima(nombre=nombre, activo=datos.activo)
+    if datos.codigo is not None:
+        _nombre_libre(db, MateriaPrima, MateriaPrima.codigo, datos.codigo.strip(), None)
+    materia = MateriaPrima(
+        codigo=(datos.codigo or "").strip() or None,
+        nombre=nombre,
+        activo=datos.activo,
+    )
     _aplicar_materias_primas_categoria(db, materia, datos.categoria_ids)
     db.add(materia)
     db.commit()
@@ -866,6 +872,9 @@ def actualizar_materia_prima(
     materia = _obtener(db, MateriaPrima, materia_prima_id, "Esa materia prima")
     nombre = datos.nombre.strip()
     _nombre_libre(db, MateriaPrima, MateriaPrima.nombre, nombre, materia_prima_id)
+    if datos.codigo is not None:
+        _nombre_libre(db, MateriaPrima, MateriaPrima.codigo, datos.codigo.strip(), materia_prima_id)
+        materia.codigo = (datos.codigo or "").strip() or None
     materia.nombre = nombre
     materia.activo = datos.activo
     _aplicar_materias_primas_categoria(db, materia, datos.categoria_ids)

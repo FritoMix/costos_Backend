@@ -34,5 +34,6 @@
   "V33__estado_envio_codigos_correo.sql": "ac2065a1e106c9ac9990f56e9c44dc6546df50cd22fd16b90318bdc803a08fc1",
   "V34__aceite_palma.sql": "213c9071215833db542b60ba175469764c87ac5da9a83489b088e87bd1c3a35d",
   "V35__categorias_por_aceite.sql": "42d976ae44cedfe23d1875db731b3cb34c7be7059a6c149954c1a53de4389eb4",
-  "V36__materia_prima_por_categoria.sql": "628c57333be6d2b56b16a940befd291da8ce1e0351ef85bcb93647e52f72b6ff"
+  "V36__materia_prima_por_categoria.sql": "628c57333be6d2b56b16a940befd291da8ce1e0351ef85bcb93647e52f72b6ff",
+  "V37__codigo_materia_prima.sql": "ca7df1f5c5b3dec2cbb13964e71c20e0d10cf6ecbe51701d3b4ff164bcae39af"
 }

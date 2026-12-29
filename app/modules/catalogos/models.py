@@ -73,6 +73,7 @@ class MateriaPrima(Base):
     __tablename__ = "materias_primas"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    codigo: Mapped[str | None] = mapped_column(String(30), unique=True, nullable=True)
     nombre: Mapped[str] = mapped_column(String(100), unique=True)
     activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
 
