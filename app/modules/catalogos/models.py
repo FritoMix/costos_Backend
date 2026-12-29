@@ -77,7 +77,10 @@ class MateriaPrima(Base):
     nombre: Mapped[str] = mapped_column(String(100), unique=True)
     activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
 
-    categorias: Mapped[list["CategoriaProducto"]] = relationship(secondary=categoria_materia_prima)
+    # overlaps con CategoriaProducto.materias_primas: ambas usan la misma tabla puente.
+    categorias: Mapped[list["CategoriaProducto"]] = relationship(
+        secondary=categoria_materia_prima, overlaps="materias_primas"
+    )
 
     @property
     def categoria_ids(self) -> list[int]:
@@ -100,7 +103,10 @@ class CategoriaProducto(Base):
     sabores: Mapped[list["Sabor"]] = relationship(secondary=categoria_sabor)
     # Materias primas asociadas (V36): se carga con selectin en el listado de
     # categorías para que el asistente de órdenes pueda mostrarlas.
-    materias_primas: Mapped[list["MateriaPrima"]] = relationship(secondary=categoria_materia_prima)
+    # overlaps con MateriaPrima.categorias: ambas usan la misma tabla puente.
+    materias_primas: Mapped[list["MateriaPrima"]] = relationship(
+        secondary=categoria_materia_prima, overlaps="categorias"
+    )
 
     @property
     def sabor_ids(self) -> list[int]:
