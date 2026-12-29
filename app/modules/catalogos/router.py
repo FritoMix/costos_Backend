@@ -25,6 +25,8 @@ from app.modules.catalogos.schemas import (
     HornoGuardar,
     HornoSalida,
     LineaSalida,
+    MateriaPrimaGuardar,
+    MateriaPrimaSalida,
     MuestraDensidadCrear,
     MuestraDensidadSalida,
     ProductoGuardar,
