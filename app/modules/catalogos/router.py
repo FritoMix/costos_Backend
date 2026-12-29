@@ -271,6 +271,29 @@ def eliminar_aceite(aceite_id: int, db: BD, _: SoloAdmin) -> None:
     service.eliminar_aceite(db, aceite_id)
 
 
+# --- Asignacion de materias primas a categorias (V36/V37) --------------------
+
+
+@router.post(
+    "/categorias/{categoria_id}/materias-primas/{materia_prima_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def asignar_materia_prima_a_categoria(
+    categoria_id: int, materia_prima_id: int, db: BD, _: SoloAdmin
+) -> None:
+    service.asignar_materia_prima_a_categoria(db, categoria_id, materia_prima_id)
+
+
+@router.delete(
+    "/categorias/{categoria_id}/materias-primas/{materia_prima_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def desasignar_materia_prima_de_categoria(
+    categoria_id: int, materia_prima_id: int, db: BD, _: SoloAdmin
+) -> None:
+    service.desasignar_materia_prima_de_categoria(db, categoria_id, materia_prima_id)
+
+
 # --- Lineas de produccion y variedades (V21) --------------------------------
 
 

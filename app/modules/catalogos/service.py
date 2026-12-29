@@ -799,3 +799,38 @@ def eliminar_variedad(db: Session, variedad_id: int) -> None:
         )
     db.delete(variedad)
     db.commit()
+
+
+# --- Asignacion de materias primas a categorias (V36/V37) --------------------
+
+
+def asignar_materia_prima_a_categoria(
+    db: Session, categoria_id: int, materia_prima_id: int
+) -> CategoriaProducto:
+    """Asigna una materia prima a una categoria. Rechaza si ya estaba asignada."""
+    categoria = _obtener(db, CategoriaProducto, categoria_id, "Esa categoría")
+    materia = _obtener(db, MateriaPrima, materia_prima_id, "Esa materia prima")
+
+    ya_asignada = any(m.id == materia_prima_id for m in categoria.materias_primas)
+    if ya_asignada:
+        raise ConflictoDeDatos(
+            f'La materia prima "{materia.nombre}" ya está asignada a la categoría '
+            f'"{categoria.nombre}".'
+        )
+
+    categoria.materias_primas = list(categoria.materias_primas) + [materia]
+    db.commit()
+    db.refresh(categoria)
+    return categoria
+
+
+def desasignar_materia_prima_de_categoria(
+    db: Session, categoria_id: int, materia_prima_id: int
+) -> None:
+    """Quita una materia prima de una categoria. No falla si no estaba asignada."""
+    categoria = _obtener(db, CategoriaProducto, categoria_id, "Esa categoría")
+
+    categoria.materias_primas = [
+        m for m in categoria.materias_primas if m.id != materia_prima_id
+    ]
+    db.commit()
